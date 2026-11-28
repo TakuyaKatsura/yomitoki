@@ -1,0 +1,26 @@
+{
+  "name": "yomitoki",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Yomitoki: Japanese letters, explained. Names and addresses are hidden on your device before anything is sent.",
+  "scripts": {
+    "predev": "node scripts/copy-ocr-assets.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/copy-ocr-assets.mjs",
+    "build": "vite build",
+    "build:release": "node scripts/check-release-env.mjs && npm run build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@tesseract.js-data/jpn": "1.0.0",
+    "firebase": "13.0.0",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
+  },
+  "devDependencies": {
+    "vite": "7.3.7"
+  },
+  "license": "Apache-2.0"
+}

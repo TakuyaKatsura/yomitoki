@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- 作品の画面（図の ①）。上から「確かめ中 / 止める案内」「1 書類を入れる」「2 送る中身を確かめる」「3 結果」 -->
+<!-- 文は src/i18n.js が data-i18n のキーで差し替える。ここに書いた英語は読み込み前の仮の文 -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yomitoki</title>
+    <meta name="description" content="Understand Japanese letters. Names and addresses are hidden on your computer before anything goes to the cloud." />
+    <!-- 印（ファビコン）はページの中に持つ（外から取りに行かない・CSP の img-src data: の中） -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f4e8c'/%3E%3Cpath d='M8 9h16v14H8z' fill='%23fff'/%3E%3Cpath d='M8 9l8 7 8-7' fill='none' stroke='%231f4e8c' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>
+          <!-- ファビコンと同じ封筒の印（飾りなので読み上げない） -->
+          <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#1f4e8c" /><path d="M8 9h16v14H8z" fill="#fff" /><path d="M8 9l8 7 8-7" fill="none" stroke="#1f4e8c" stroke-width="2" /></svg>
+          <span data-i18n="appName">Yomitoki</span>
+        </h1>
+        <p class="tagline" data-i18n="tagline"></p>
+      </div>
+      <!-- lang は main.js が「ボタンの文字の言葉」に合わせて切り替える。翻訳はさせない -->
+      <button type="button" id="lang" class="ghost" data-i18n="langSwitch" lang="ja" translate="no">日本語</button>
+    </header>
+
+    <main>
+      <!-- どこで何が動くかを最初に見せる（審査の「ハイブリッド推論の使い方」を画面で伝える）。今の段に印が付く -->
+      <ol id="flow" class="flow" role="list" data-i18n-aria="flowLabel">
+        <li data-stage="device">
+          <span class="where device" data-i18n="flowDeviceWhere"></span>
+          <span data-i18n="flowDevice"></span>
+          <span class="visually-hidden stage-done"></span>
+        </li>
+        <li data-stage="review">
+          <span class="where you" data-i18n="flowReviewWhere"></span>
+          <span data-i18n="flowReview"></span>
+          <span class="visually-hidden stage-done"></span>
+        </li>
+        <li data-stage="cloud">
+          <span class="where cloud" data-i18n="flowCloudWhere"></span>
+          <span data-i18n="flowCloud"></span>
+          <span class="visually-hidden stage-done"></span>
+        </li>
+      </ol>
+
+      <p id="checking" class="status" role="status" data-i18n="checking"></p>
+
+      <!-- ② 端末の AI が無い時: ここで止める（D-009）。何も送らない。どうすれば使えるかを手順で見せ、確かめ直せるようにする -->
+      <section id="blocked" class="card blocked" hidden>
+        <h2 id="blocked-title" tabindex="-1" data-i18n="blockedTitle"></h2>
+        <p data-i18n="blockedBody"></p>
+        <h3 data-i18n="blockedHow"></h3>
+        <ol class="howto">
+          <li data-i18n="blockedStep1"></li>
+          <li data-i18n="blockedStep2"></li>
+          <li data-i18n="blockedStep3"></li>
+        </ol>
+        <p id="blocked-reason" class="muted"></p>
+        <button type="button" id="recheck" class="primary" data-i18n="recheck"></button>
+      </section>
+
+      <div id="app" hidden>
+        <!-- 初めての時だけ: Chrome が内蔵 AI を取り込む（F7）。取り込み済みなら出さない -->
+        <p id="first-run" class="note" hidden></p>
+        <!-- 1. 書類を入れる（F1） -->
+        <section id="step-input" class="card">
+          <h2 id="step-input-title" tabindex="-1" data-i18n="step1"></h2>
+          <div id="drop" class="drop">
+            <p data-i18n="dropHint"></p>
+            <label class="button">
+              <span data-i18n="chooseFile"></span>
+              <input id="file" class="visually-hidden" type="file" accept="image/jpeg,image/png" />
+            </label>
+          </div>
+          <p class="muted" data-i18n="orSample"></p>
+          <div id="samples" class="samples"></div>
+          <figure id="preview" hidden>
+            <img id="preview-img" alt="" />
+          </figure>
+          <button type="button" id="read" class="primary" data-i18n="readOnDevice" aria-describedby="read-hint" disabled></button>
+          <p id="read-hint" class="muted small" data-i18n="readHint"></p>
+          <!-- 進み具合とエラーの見える欄。押したボタンの近くに見えるよう、main.js が今のカードの中へ動かす。
+               読み上げへの知らせは動かさない別の欄（#sr-status・#sr-error）が受け持つ（動かした欄の知らせは届かないことがあるため） -->
+          <div id="messages" aria-hidden="true">
+            <p id="status" class="status"></p>
+            <p id="error" class="error"></p>
+          </div>
+        </section>
+
+        <!-- 2. 送る中身を確かめる（⑤・F4・F5）。「送る」を押すまで何も外へ出ない -->
+        <section id="step-review" class="card" hidden>
+          <h2 id="step-review-title" tabindex="-1" data-i18n="step2"></h2>
+          <p id="hidden-summary" class="summary"></p>
+          <!-- 件数の一覧は、下の文字の札（[名前] など）の凡例も兼ねる -->
+          <ul id="hidden-kinds" class="kinds"></ul>
+          <p id="review-help" class="muted" data-i18n="reviewHelp"></p>
+          <!-- translate="no": Chrome の自動翻訳がここを書き換えると、実際に送る文字と違う物を見せてしまう（#21） -->
+          <div id="masked-view" class="masked" translate="no" lang="ja"></div>
+          <textarea id="masked-edit" class="masked" rows="14" aria-labelledby="hidden-summary review-help" translate="no" lang="ja" hidden></textarea>
+          <div class="row" id="review-actions">
+            <button type="button" id="send" class="primary send" data-i18n="send"></button>
+            <button type="button" id="edit" class="ghost" data-i18n="editText"></button>
+            <button type="button" id="cancel" class="ghost" data-i18n="cancel"></button>
+          </div>
+        </section>
+
+        <!-- 3. 結果（F3・F4）。いちばん知りたい「いつまでに・いくら」を上に大きく出す -->
+        <section id="step-result" class="card" hidden>
+          <h2 id="step-result-title" tabindex="-1" data-i18n="step3"></h2>
+          <p id="result-title" class="doc-title"></p>
+          <div id="key-facts" class="facts"></div>
+          <dl id="result-list" class="result"></dl>
+          <p id="privacy-badge" class="badge"></p>
+          <!-- どこで・どの AI が・何をしたか（ハイブリッド推論の内訳） -->
+          <p id="hybrid-summary" class="hybrid"></p>
+          <details>
+            <summary data-i18n="sentDetails"></summary>
+            <!-- 送った文字そのもの。翻訳させない（#21） -->
+            <pre id="sent-text" translate="no" lang="ja"></pre>
+          </details>
+          <p class="muted" data-i18n="disclaimer"></p>
+          <button type="button" id="again" class="ghost" data-i18n="startOver"></button>
+        </section>
+      </div>
+    </main>
+
+    <!-- 読み上げ専用の知らせの欄（画面には出さない・場所を動かさない） -->
+    <p id="sr-status" class="visually-hidden" role="status" aria-live="polite"></p>
+    <p id="sr-error" class="visually-hidden" role="alert"></p>
+
+    <footer class="muted" data-i18n="notSaved"></footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

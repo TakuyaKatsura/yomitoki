@@ -1,0 +1,151 @@
+/* 作品の見た目（図の ①）。色は構成図と同じ意味で分ける: 藍 = 端末の中 ／ 朱 = 端末の外へ出る物
+   #21 で足した物: しくみの帯（どこで何が動くか・今の段）・初回の案内・期限までの日数 */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #1b2330;
+  --muted: #5a6577;
+  --line: #cfd6e0;
+  --device: #1f4e8c;
+  --device-soft: #e4ecf7;
+  --cloud: #b23a27; /* 薄い朱の地の上の小さい文字でも 4.5:1 を超えるように少し濃くした（#21 の a11y 監査） */
+  --cloud-soft: #fbe9e4;
+  --ok: #1d7a55;
+  --ok-soft: #e1f3ea;
+  --now: #8a4b00;
+  --now-soft: #fbefd6;
+  --on-accent: #ffffff; /* 藍・朱のボタンの上の文字 */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d; --surface: #1b212b; --ink: #e8ecf2; --muted: #9aa6b8; --line: #343d4b;
+    --device: #8db8f2; --device-soft: #1c2c44; --cloud: #f29480; --cloud-soft: #40231d;
+    --ok: #6fd0a4; --ok-soft: #173327; --now: #f0b454; --now-soft: #3d2f12; --on-accent: #12161d; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 760px; padding: 24px 16px 48px;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.7 system-ui, "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { margin: 0 0 12px; font-size: 1.15rem; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+.tagline, .muted { color: var(--muted); margin: 4px 0; }
+footer { margin-top: 24px; font-size: .9rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 16px 0; }
+.blocked { border: 2px solid var(--cloud); }
+button, .button {
+  font: inherit; cursor: pointer; border-radius: 8px; padding: .55rem 1rem;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: inline-block;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible, .button:focus-within { outline: 3px solid var(--device); outline-offset: 2px; }
+/* 目には見せず、キーボードと読み上げには残す（ファイルを選ぶ欄を Tab で操作できるように） */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+.button { position: relative; }
+/* 読み上げに知らせる欄は常に置いておき、空の間は見た目だけ消す */
+.error:empty { display: none; }
+.primary { background: var(--device); border-color: var(--device); color: var(--on-accent); font-weight: 700; }
+.send { background: var(--cloud); border-color: var(--cloud); }
+.ghost { background: transparent; border-color: var(--muted); }
+.drop {
+  border: 2px dashed var(--device); background: var(--device-soft); border-radius: 10px;
+  padding: 18px; text-align: center; margin-bottom: 12px;
+}
+.drop.over { background: var(--surface); }
+.samples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.samples button { font-size: .9rem; padding: .5rem .9rem; }
+#preview { margin: 0 0 12px; }
+#preview img { max-width: 100%; max-height: 320px; border: 1px solid var(--line); border-radius: 6px; }
+.status { color: var(--muted); margin: 10px 0 0; }
+.status:empty { margin: 0; }
+.error { color: var(--cloud); font-weight: 700; }
+.summary { font-weight: 700; color: var(--device); margin: 0; }
+.kinds { margin: 4px 0 8px; padding-left: 1.2em; color: var(--muted); }
+.masked {
+  width: 100%; font: .92rem/1.8 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap;
+  background: var(--bg); border: 2px dashed var(--cloud); border-radius: 8px; padding: 12px; margin: 8px 0;
+  color: var(--ink); max-height: 420px; overflow: auto;
+}
+.mk { background: var(--ink); color: var(--surface); padding: 0 .3em; border-radius: 3px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0 0 12px; }
+.result dt { color: var(--muted); font-size: .9rem; }
+.result dd { margin: 0; }
+.result ol, .result ul { margin: 0; padding-left: 1.2em; }
+.badge { background: var(--ok-soft); color: var(--ok); font-weight: 700; padding: 8px 12px; border-radius: 8px; }
+pre { white-space: pre-wrap; background: var(--bg); padding: 12px; border-radius: 6px; font-size: .88rem; }
+@media (max-width: 520px) {
+  .result { grid-template-columns: minmax(0, 1fr); }
+  .result dt { margin-top: 6px; }
+}
+
+/* しくみの帯: 3 つの段を横に並べ、今の段を太枠、済んだ段を薄くする（狭い画面では縦） */
+.flow { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; counter-reset: f; }
+.flow li {
+  counter-increment: f; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; font-size: .88rem; line-height: 1.5; display: flex; flex-direction: column; gap: 4px;
+}
+.flow li::before { content: counter(f); font-weight: 700; color: var(--muted); font-size: .8rem; }
+/* 今の段は枠を内側に重ねて太く見せる（枠の太さを変えないので、カードがずれない） */
+.flow li.active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink), 0 2px 8px rgb(0 0 0 / .08); }
+/* 済んだ段は地を沈め、文字は弱い色に。透明度は使わない（小さい文字のコントラストが落ちるため） */
+.flow li.done { background: var(--bg); color: var(--muted); }
+/* ✓ は飾り。読み上げは「済み」の文字が受け持つので、記号は読ませない */
+.flow li.done::before { content: "✓" / ""; color: var(--ok); }
+.where { align-self: flex-start; font-size: .75rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+.where.device { background: var(--device-soft); color: var(--device); border: 1px solid var(--device); }
+.where.cloud { background: var(--cloud-soft); color: var(--cloud); border: 1px solid var(--cloud); }
+.where.you { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+.note { background: var(--device-soft); color: var(--ink); border-left: 4px solid var(--device); padding: 8px 12px; border-radius: 6px; margin: 0; font-size: .92rem; }
+.due { display: inline-block; font-size: .82rem; font-weight: 700; padding: 0 8px; border-radius: 999px; background: var(--device-soft); color: var(--device); }
+.due.soon { background: var(--now-soft); color: var(--now); }
+.due.overdue { background: var(--cloud-soft); color: var(--cloud); }
+@media (max-width: 620px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+/* 言葉の切り替えボタンは狭い画面でも 1 行のまま（縦に折れないように） */
+#lang { white-space: nowrap; flex-shrink: 0; }
+
+/* 見出しの印 */
+h1 { display: flex; align-items: center; gap: 10px; }
+.logo { width: 28px; height: 28px; flex: none; }
+.small { font-size: .88rem; margin: 6px 0 0; }
+/* 止める画面の手順 */
+.blocked h3 { margin: 12px 0 4px; font-size: 1rem; }
+.howto { margin: 0 0 8px; padding-left: 1.4em; }
+.howto li { margin: 4px 0; }
+/* 伏せた件数が 0 の時は注意の色 */
+.summary.warn { color: var(--now); }
+.kinds li { margin: 2px 0; }
+.kinds .mk { margin-right: 4px; }
+/* 結果: 書類の名前・種類の札・大きめの要点 */
+.doc-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 10px; }
+.type-pill { display: inline-block; font-size: .78rem; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--device-soft); color: var(--device); vertical-align: middle; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.fact { background: var(--bg); border-radius: 10px; padding: 10px 14px; }
+.fact-label { display: block; color: var(--muted); font-size: .85rem; }
+.fact-value { font-size: 1.15rem; }
+.fact-note { display: block; color: var(--muted); font-size: .85rem; line-height: 1.5; margin-top: 2px; }
+.hybrid { color: var(--muted); font-size: .88rem; margin: 8px 0; }
+@media (max-width: 520px) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  /* 送る・直す・やめるを同じ幅で縦に並べる（主の操作が一番上） */
+  .row > button { flex: 1 1 100%; }
+}
+/* 見出しへフォーカスを移すのは読み上げのため。見た目の枠は出さない */
+h2[tabindex="-1"]:focus { outline: none; }
+
+/* 見本と「写真を選ぶ」もボタンだと分かる濃さの枠に（周りとの差 3:1 以上・再レビュー RR-003） */
+button, .button { border-color: var(--muted); }
+.primary { border-color: var(--device); }
+.send { border-color: var(--cloud); }
+/* 「送っています…」に変わっても幅が縮まず、隣のボタンが動かないように（RR-011） */
+#send { min-width: 18em; }
+@media (max-width: 520px) { #send { min-width: 0; } }
