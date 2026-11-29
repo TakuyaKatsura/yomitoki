@@ -6,8 +6,8 @@ Yomitoki is a web app for people who receive official letters in Japanese (tax n
 
 It was built for the [#BuildHybridAI 2026 hackathon](https://firebasehybridaihackathon.devpost.com/) with **Firebase AI Logic hybrid inference**.
 
-- **Live demo:** {{DEMO_URL}} (desktop Chrome with built-in AI — see [Try it](#try-it))
-- **Video:** {{VIDEO_URL}}
+- **Live demo:** https://yomitoki-app.web.app (desktop Chrome with built-in AI — see [Try it](#try-it))
+- **Video:** https://youtu.be/Jc2tL27_5ys
 - **License:** [Apache License 2.0](LICENSE)
 
 ## How it uses hybrid inference
@@ -42,16 +42,19 @@ No login, no cost.
 1. Use **desktop Chrome** (Windows, macOS or Linux), version 139 or newer.
 2. Turn on Chrome's built-in AI: open `chrome://flags`, search for **"Prompt API"**, set it to **Enabled**, and relaunch Chrome.
 3. Open `chrome://on-device-internals` and check that the model is ready (the first download can take a few minutes).
-4. Open {{DEMO_URL}}, pick one of the five **sample letters** (all fictional), or drop your own JPEG/PNG.
+4. Open https://yomitoki-app.web.app and pick one of the five **sample letters** (all fictional). You can also drop your own JPEG/PNG — see the note below.
 5. Check the masked text, then press **"Send the masked text to the cloud"**.
 
 If the built-in AI is not available (for example on a phone), the app stops **by design** and shows these steps with a "Check again" button. The video shows the full flow.
+
+**Please try the hosted demo with the sample letters, not real ones.** The demo runs on the free tier of the Gemini Developer API. On the free tier, Google may use the text it receives to improve its products, and people may read it ([Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms)). Yomitoki only sends masked text, but masking can miss something.
 
 ## Known limitations
 
 - **OCR can misread small digits.** For example 「12月10日」 may become 「12月1日」. The cloud can only explain the text it receives, so compare the masked text with the photo and fix it with **"Edit text"** before sending.
 - **Names without 様 depend on Gemini Nano.** A name followed by 様 is also caught by a fixed pattern in code; any other name is hidden only if Gemini Nano recognizes it. That is why the masked text is always shown before sending.
 - **Desktop Chrome with built-in AI is required.** Without it the app stops instead of sending unmasked text anywhere.
+- **The hosted demo is a hackathon demo on the Gemini API free tier.** A version for real letters would move to the paid tier: there, Google does not use the text to improve its products, and it is what Google's terms require for users in the EEA, Switzerland and the UK.
 
 ## Run it yourself
 
@@ -98,6 +101,7 @@ Code comments are written in Japanese (the author's working language).
 - The photo and the unmasked text never leave the device.
 - Nothing is stored: there is no database and no login. Close the page and everything is gone.
 - The masked text is sent to the Gemini Developer API through Firebase AI Logic only after you press send. All sample letters and the people in them are fictional.
+- The hosted demo uses the free tier, so please use the sample letters there (see [Try it](#try-it)).
 
 ## License
 

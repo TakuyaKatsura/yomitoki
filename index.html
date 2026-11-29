@@ -67,6 +67,9 @@
         <!-- 1. 書類を入れる（F1） -->
         <section id="step-input" class="card">
           <h2 id="step-input-title" tabindex="-1" data-i18n="step1"></h2>
+          <!-- 公開版は Gemini API の無料枠（D-010）。写真を置く前に目に入るよう、置き場所より上に朱（外へ出る物）の囲みで出す。
+               有料の段に上げたら、この知らせと 2 の段の sendNotice は消す -->
+          <p class="note cloud" data-i18n="demoNotice"></p>
           <div id="drop" class="drop">
             <p data-i18n="dropHint"></p>
             <label class="button">
@@ -99,8 +102,10 @@
           <!-- translate="no": Chrome の自動翻訳がここを書き換えると、実際に送る文字と違う物を見せてしまう（#21） -->
           <div id="masked-view" class="masked" translate="no" lang="ja"></div>
           <textarea id="masked-edit" class="masked" rows="14" aria-labelledby="hidden-summary review-help" translate="no" lang="ja" hidden></textarea>
+          <!-- 外へ出すかを決める所なので、「送る」の直前に、送り先が無料枠であることをもう一度短く出す（D-010） -->
+          <p id="send-notice" class="muted small" data-i18n="sendNotice"></p>
           <div class="row" id="review-actions">
-            <button type="button" id="send" class="primary send" data-i18n="send"></button>
+            <button type="button" id="send" class="primary send" data-i18n="send" aria-describedby="send-notice"></button>
             <button type="button" id="edit" class="ghost" data-i18n="editText"></button>
             <button type="button" id="cancel" class="ghost" data-i18n="cancel"></button>
           </div>

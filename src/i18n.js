@@ -76,8 +76,13 @@ export const STRINGS = {
     resultReady: "The explanation is ready.",
     sentDetails: "Show exactly what was sent",
     disclaimer: "This is a reading aid, not legal or medical advice. Check with the office that sent the letter.",
+    // 公開版は Gemini API の無料枠（D-010）。無料枠では Google が受け取った文を改善に使い、人が読むこともあると知らせる。
+    // 「この公開デモ（無料枠）では」と場面を短く先に置き、その後に結果（改善に使う・人が読む）を書く（#22 の UI 監査）。有料の段に上げたら 2 つとも消す
+    demoNotice:
+      "In this public demo (Gemini API free tier), Google may use the masked text you send to improve its products, and people may read it. Masking can miss things, so please try the samples, not your own letters.",
+    sendNotice: "This text goes to the Gemini API free tier, where Google may use it to improve its products.",
     startOver: "Read another letter",
-    notSaved: "Nothing is saved. Closing this page erases the photo and the results.",
+    notSaved: "This app saves nothing. Closing this page erases the photo and the results.",
     docTypes: {
       tax_or_payment: "Tax or payment",
       medical_or_checkup: "Medical or health checkup",
@@ -176,8 +181,11 @@ export const STRINGS = {
     resultReady: "説明ができました。",
     sentDetails: "送った文字をそのまま見る",
     disclaimer: "読むための手助けで、法律や医療の助言ではありません。書類を出した窓口に確かめてください。",
+    demoNotice:
+      "この公開デモ（Gemini API の無料枠）では、送る文字（伏せた後の文字）は、Google が製品の改善に使うことがあり、人が読むこともあります。伏せ漏れもありうるので、自分の書類ではなく見本で試してください。",
+    sendNotice: "この文字は Gemini API の無料枠へ送られ、Google が製品の改善に使うことがあります。",
     startOver: "別の書類を読む",
-    notSaved: "どこにも保存しません。ページを閉じると写真も結果も消えます。",
+    notSaved: "このアプリは何も保存しません。ページを閉じると写真も結果も消えます。",
     docTypes: {
       tax_or_payment: "税・支払い",
       medical_or_checkup: "医療・健診",

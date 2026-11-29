@@ -101,6 +101,8 @@ pre { white-space: pre-wrap; background: var(--bg); padding: 12px; border-radius
 .where.cloud { background: var(--cloud-soft); color: var(--cloud); border: 1px solid var(--cloud); }
 .where.you { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
 .note { background: var(--device-soft); color: var(--ink); border-left: 4px solid var(--device); padding: 8px 12px; border-radius: 6px; margin: 0; font-size: .92rem; }
+/* 朱の囲み = 端末の外へ出る物についての知らせ（無料枠の知らせ・D-010） */
+.note.cloud { background: var(--cloud-soft); border-left-color: var(--cloud); margin: 8px 0 12px; }
 .due { display: inline-block; font-size: .82rem; font-weight: 700; padding: 0 8px; border-radius: 999px; background: var(--device-soft); color: var(--device); }
 .due.soon { background: var(--now-soft); color: var(--now); }
 .due.overdue { background: var(--cloud-soft); color: var(--cloud); }
